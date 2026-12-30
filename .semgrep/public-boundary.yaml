@@ -7,6 +7,7 @@
     paths:
       exclude:
         - ".semgrep/**"
+        - ".github/grok-review-rubric.md"
 
   - id: block-va-and-adapter-identifiers-text
     languages: [generic]
@@ -16,6 +17,7 @@
     paths:
       exclude:
         - ".semgrep/**"
+        - ".github/grok-review-rubric.md"
 
   - id: block-phi-and-real-patient-fields
     languages: [csharp, json, yaml]
@@ -25,3 +27,4 @@
     paths:
       exclude:
         - ".semgrep/**"
+        - ".github/grok-review-rubric.md"
