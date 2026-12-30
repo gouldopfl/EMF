@@ -16,6 +16,9 @@ Act as a deterministic code and specification review gate. Return **only** valid
 6. **Missing Compliance Mapping:** A security, persistence, identity, or audit specification omits explicit NIST SP 800-53 controls, FIPS 140-3 primitives, or synthetic-data-only test constraints.
 7. **Unverifiable Acceptance Criteria:** A specification lacks concrete pass/fail test assertions or edge-case refusal rules.
 
+## Allowed Exceptions
+- `.semgrep/**` rule files defining regex patterns of prohibited terms for CI enforcement.
+
 ## Output Rules
 - Keep findings terse and token-light (no prose outside JSON).
 - Use `PASS` only when zero Fail Conditions exist.
