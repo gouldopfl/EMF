@@ -62,11 +62,11 @@ The active GitHub ruleset `30934817` protects `main`. A pull request can merge o
 - `Semgrep Deterministic Gate` passes (`.github/workflows/semgrep.yml`, rules in `.semgrep/`);
 - `Grok Compliance & Boundary Gate` passes (`.github/workflows/grok-gate.yml`, instructions in
   `.github/grok-review-rubric.md`);
-- the Code Owner review that the ruleset asks for is settled (`.github/CODEOWNERS`);
+- GitHub shows no Code Owner review as still required (`.github/CODEOWNERS` names the owners);
 - the branch is up to date with `main`, and every review conversation is resolved.
 
-Both gates start by themselves on every pull request to `main` and on every push to it. A timeout or an
-error is not a pass.
+Both gates start by themselves on every pull request to `main`, and again on every new push to that pull
+request. A timeout or an error is not a pass.
 
 Before a merge, also run `mcp__grok-reviewer__grok_merge_gate` locally on the pull request's newest commit.
 
