@@ -1,8 +1,17 @@
 ﻿rules:
-  - id: block-va-and-adapter-identifiers
-    languages: [csharp, json, yaml, generic]
+  - id: block-va-and-adapter-identifiers-code
+    languages: [csharp, json, yaml]
     severity: ERROR
     message: Keep VA and private-adapter identifiers out of the public core.
+    pattern-regex: "(?i)\\b(?:aegisvet|aegis\\s+recon|va\\s+lighthouse|vbms|caluza|nexus\\s+letter|dbq|38\\s+cfr|blue\\s+button|dd214|veterans\\s+affairs)\\b"
+    paths:
+      exclude:
+        - ".semgrep/**"
+
+  - id: block-va-and-adapter-identifiers-text
+    languages: [generic]
+    severity: ERROR
+    message: Keep VA and private-adapter identifiers out of public core text and docs.
     pattern-regex: "(?i)\\b(?:aegisvet|aegis\\s+recon|va\\s+lighthouse|vbms|caluza|nexus\\s+letter|dbq|38\\s+cfr|blue\\s+button|dd214|veterans\\s+affairs)\\b"
     paths:
       exclude:
