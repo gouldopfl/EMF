@@ -1,0 +1,18 @@
+﻿rules:
+  - id: block-va-and-adapter-identifiers
+    languages: [csharp, json, yaml, generic]
+    severity: ERROR
+    message: Keep VA and private-adapter identifiers out of the public core.
+    pattern-regex: "(?i)\\b(?:aegisvet|aegis\\s+recon|va\\s+lighthouse|vbms|caluza|nexus\\s+letter|dbq|38\\s+cfr|blue\\s+button|dd214|veterans\\s+affairs)\\b"
+    paths:
+      exclude:
+        - ".semgrep/**"
+
+  - id: block-phi-and-real-patient-fields
+    languages: [csharp, json, yaml]
+    severity: ERROR
+    message: Keep patient and claim identifiers out of public-core source and data.
+    pattern-regex: "(?i)\\b(?:ssn|social[_-]?security|veteran[_-]?id|claim[_-]?number|icn|edipi|patient[_-]?dob|date[_-]?of[_-]?birth)\\b"
+    paths:
+      exclude:
+        - ".semgrep/**"

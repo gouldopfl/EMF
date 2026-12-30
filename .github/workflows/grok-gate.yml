@@ -1,0 +1,82 @@
+﻿name: Grok Compliance & Boundary Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  grok-gate:
+    name: Grok Compliance & Boundary Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract PR diff
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD -- . ':!*.lock' > pr.diff
+          if [ ! -s pr.diff ]; then
+            echo "EMPTY_DIFF=true" >> $GITHUB_ENV
+          fi
+
+      - name: Run Grok Deterministic Gate
+        if: env.EMPTY_DIFF != 'true'
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: ${{ vars.GROK_MODEL || 'grok-4.7' }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, sys, urllib.error, urllib.request
+
+          with open(".github/grok-review-rubric.md", "r", encoding="utf-8") as f:
+              rubric = f.read()
+
+          core_boundary = ""
+          if os.path.exists("CORE_BOUNDARY.md"):
+              with open("CORE_BOUNDARY.md", "r", encoding="utf-8") as f:
+                  core_boundary = f"\n\n===== CORE_BOUNDARY.md =====\n{f.read()[:40000]}"
+
+          with open("pr.diff", "r", encoding="utf-8", errors="replace") as f:
+              diff = f.read()[:100000]
+
+          payload = json.dumps({
+              "model": os.environ.get("GROK_MODEL", "grok-4.7"),
+              "temperature": 0.1,
+              "response_format": {"type": "json_object"},
+              "messages": [
+                  {"role": "system", "content": rubric},
+                  {"role": "user", "content": f"Audit this PR diff against the rubric and CORE_BOUNDARY.md.{core_boundary}\n\n===== PR DIFF =====\n{diff}"}
+              ]
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "https://api.x.ai/v1/chat/completions",
+              data=payload,
+              headers={
+                  "Authorization": f"Bearer {os.environ['XAI_API_KEY']}",
+                  "Content-Type": "application/json",
+                  "User-Agent": "EMF-CI-Gate/1.0"
+              }
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=120) as resp:
+                  body = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as e:
+              print(f"HTTP {e.code}: {e.read().decode('utf-8', errors='replace')}", file=sys.stderr)
+              sys.exit(1)
+
+          result = json.loads(body["choices"][0]["message"]["content"])
+          print(json.dumps(result, indent=2))
+
+          if result.get("verdict") != "PASS":
+              sys.exit(1)
+          EOF
+

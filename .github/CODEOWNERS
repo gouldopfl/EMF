@@ -1,0 +1,5 @@
+﻿* @gouldopfl
+/.github/CODEOWNERS @gouldopfl
+/.github/grok-review-rubric.md @gouldopfl
+/.github/workflows/ @gouldopfl
+/.semgrep/ @gouldopfl
