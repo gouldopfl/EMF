@@ -8,11 +8,11 @@ Act as a deterministic code and specification review gate. Return **only** valid
 ### A. Code & Infrastructure Diffs
 1. **Boundary Leaks:** Domain-specific government, healthcare, or private-adapter identifiers, regulatory citations, or claimant/PHI field names appearing in public-core code, fixtures, configs, or docs.
 2. **Crypto & Storage Violations:** New FIPS 140-3 / NIST SP 800-53 `SC-13`/`SC-28` regressions (MD5, SHA-1 non-MAC uses, unencrypted `File.Write*` in `src/` without an audited `nosemgrep` note).
-3. **Logging Leaks:** Sensitive identifiers or raw payloads interpolated/logged via console or logger calls.
+3. **Logging Leaks:** Sensitive identifiers or raw payloads interpolated/logged via `Console.*` or `_logger.*`.
 4. **Contract Breaks:** Public interfaces, manifest schemas, or runner/gate rules changed without matching tests or docs.
 5. **Destructive & Audit Integrity Bugs:** Any path where valid evidence/backups/keys are deleted prematurely, post-destruction errors return a false "nothing deleted/changed" code, partial failures under-report modified/deleted counts in logs or UI, or error messages misdirect users with existing records to start a fresh keystore.
 
-### B. Specifications & ADRs (`docs/specs/**`, `docs/adr/**`, `CORE_BOUNDARY.md`)
+### B. Specifications & ADRs (`docs/specs/**`, `docs/architecture/**`, `CORE_BOUNDARY.md`)
 6. **Core-vs-Adapter Boundary Leak:** A core specification or ADR references domain-specific workflows or private adapter internals instead of provider-neutral framework contracts.
 7. **Missing Compliance Mapping:** A security, persistence, identity, or audit specification omits explicit NIST SP 800-53 controls, FIPS 140-3 cryptographic primitives, or synthetic-data-only test constraints.
 8. **Unverifiable Acceptance Criteria:** A specification lacks concrete pass/fail assertions for core behavior or destructive edge cases. **Do NOT fail** for minor prose phrasing, stylistic preferences, or test descriptions that are clear in context.
