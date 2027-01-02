@@ -29,8 +29,9 @@ jobs:
       - name: Run Grok Deterministic Gate
         if: env.EMPTY_DIFF != 'true'
         env:
-          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
-          GROK_MODEL: ${{ vars.GROK_MODEL || 'grok-4.7' }}
+          REVIEW_API_KEY: ${{ secrets.REVIEW_API_KEY || secrets.XAI_API_KEY }}
+          REVIEW_BASE_URL: ${{ vars.REVIEW_BASE_URL || 'https://api.x.ai/v1' }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL || vars.GROK_MODEL || 'grok-4.7' }}
         run: |
           python3 - << 'EOF'
           import json, os, sys, urllib.error, urllib.request
@@ -47,7 +48,7 @@ jobs:
               diff = f.read()[:100000]
 
           payload = json.dumps({
-              "model": os.environ.get("GROK_MODEL", "grok-4.7"),
+              "model": os.environ.get("REVIEW_MODEL", "grok-4.7"),
               "temperature": 0.1,
               "response_format": {"type": "json_object"},
               "messages": [
@@ -57,10 +58,10 @@ jobs:
           }).encode("utf-8")
 
           req = urllib.request.Request(
-              "https://api.x.ai/v1/chat/completions",
+              f"{os.environ.get('REVIEW_BASE_URL', 'https://api.x.ai/v1').rstrip('/')}/chat/completions",
               data=payload,
               headers={
-                  "Authorization": f"Bearer {os.environ['XAI_API_KEY']}",
+                  "Authorization": f"Bearer {os.environ['REVIEW_API_KEY']}",
                   "Content-Type": "application/json",
                   "User-Agent": "EMF-CI-Gate/1.0"
               }
